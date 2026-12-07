@@ -65,6 +65,7 @@ Open `http://localhost:3000`.
 
 ## Notes
 
+- For local development without `DATABASE_URL`, registration stores hashed passwords in `.local-accounts/` and sign-in checks those local accounts. This folder is ignored by Git. These accounts are only available on this machine and are not migrated automatically when a database is configured. This fallback is disabled in production.
 - If `DATABASE_URL` is not configured, the homepage and inventory use typed seeded fallback content so the app still builds and previews cleanly.
 - The old Vite implementation still exists in `src/` for reference, but the active platform now runs from `app/`.
 - If you are editing the homepage, use `app/page.tsx` and `components/home/*`. Changes in `src/pages/Home.jsx` will not affect the live Next.js app.

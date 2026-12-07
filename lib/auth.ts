@@ -2,9 +2,11 @@ import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
+import { findLocalUser } from "@/lib/local-accounts";
 import { loginSchema } from "@/schemas/auth";
 
 export const authOptions: NextAuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET || (process.env.NODE_ENV === "development" ? "ojay-local-development-session-secret" : undefined),
   session: {
     strategy: "jwt"
   },
@@ -24,9 +26,9 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email.toLowerCase() }
-        });
+        const user = process.env.DATABASE_URL
+          ? await prisma.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } })
+          : process.env.NODE_ENV === "development" ? await findLocalUser(parsed.data.email) : null;
 
         if (!user?.passwordHash) {
           return null;

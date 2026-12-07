@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +10,7 @@ import { registerSchema, type RegisterInput } from "@/schemas/auth";
 
 export function RegisterForm() {
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -54,7 +56,7 @@ export function RegisterForm() {
       </div>
       <div>
         <label className="mb-2 block text-sm font-medium text-slate-700">Password</label>
-        <input className="input" type="password" {...register("password")} />
+        <div className="relative"><input className="input pr-12" type={showPassword ? "text" : "password"} autoComplete="new-password" {...register("password")} /><button type="button" className="absolute inset-y-0 right-0 flex items-center px-4 text-slate-500 hover:text-slate-800" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div>
         {errors.password ? (
           <p className="form-error">{errors.password.message}</p>
         ) : null}
