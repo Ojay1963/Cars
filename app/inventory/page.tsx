@@ -5,7 +5,7 @@ import { getInventory } from "@/services/listings";
 import { brands } from "@/lib/data/brands";
 import { formatCurrency } from "@/lib/utils";
 
-const fields = [{key:"make",label:"Brand",options:brands.map(b=>[b,b])},{key:"bodyType",label:"Body Type",options:[["SEDAN","Sedan"],["SUV","SUV"],["COUPE","Coupe"],["HATCHBACK","Hatchback"],["TRUCK","Truck"],["VAN","Van"]]},{key:"condition",label:"Use Condition",options:[["NEW","New"],["FOREIGN_USED","Used"],["NIGERIAN_USED","Nigerian used"],["CERTIFIED_PRE_OWNED","Certified pre-owned"]]},{key:"fuelType",label:"Fuel Type",options:[["PETROL","Petrol"],["DIESEL","Diesel"],["HYBRID","Hybrid"],["ELECTRIC","Electric"]]},{key:"transmission",label:"Gearbox",options:[["AUTOMATIC","Automatic"],["MANUAL","Manual"]]}];
+const fields = [{key:"make",label:"Brand",options:brands.map(b=>[b,b])},{key:"bodyType",label:"Body Type",options:[["SEDAN","Sedan"],["SUV","SUV"],["COUPE","Coupe"],["HATCHBACK","Hatchback"],["TRUCK","Truck"],["VAN","Van"]]},{key:"condition",label:"Use Condition",options:[["NEW","New"],["USED","All used"],["FOREIGN_USED","Foreign used"],["NIGERIAN_USED","Nigerian used"],["CERTIFIED_PRE_OWNED","Certified pre-owned"]]},{key:"fuelType",label:"Fuel Type",options:[["PETROL","Petrol"],["DIESEL","Diesel"],["HYBRID","Hybrid"],["ELECTRIC","Electric"]]},{key:"transmission",label:"Gearbox",options:[["AUTOMATIC","Automatic"],["MANUAL","Manual"]]}];
 export default async function InventoryPage({searchParams}:{searchParams:Record<string,string | undefined>}) {
  const number = (s?:string) => s && Number.isFinite(Number(s)) && Number(s)>=0 ? Number(s) : undefined;
  const allowedSort = ["newest","oldest","price-asc","price-desc","mileage-asc","year-desc"] as const;

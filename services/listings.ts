@@ -101,7 +101,7 @@ export async function getInventory(filters: Partial<ListingFilterInput>) {
         (!parsed.bodyType || listing.bodyType === parsed.bodyType) &&
         (!parsed.fuelType || listing.fuelType === parsed.fuelType) &&
         (!parsed.transmission || listing.transmission === parsed.transmission) &&
-        (!parsed.condition || listing.condition === parsed.condition) &&
+        (!parsed.condition || (parsed.condition === "USED" ? listing.condition !== "NEW" : listing.condition === parsed.condition)) &&
         (!parsed.location || listing.location.toLowerCase().includes(parsed.location.toLowerCase())) &&
         (parsed.minPrice == null || listing.price >= parsed.minPrice) &&
         (parsed.maxPrice == null || listing.price <= parsed.maxPrice);
@@ -125,7 +125,9 @@ export async function getInventory(filters: Partial<ListingFilterInput>) {
     bodyType: parsed.bodyType ? (parsed.bodyType as never) : undefined,
     fuelType: parsed.fuelType ? (parsed.fuelType as never) : undefined,
     transmission: parsed.transmission ? (parsed.transmission as never) : undefined,
-    condition: parsed.condition ? (parsed.condition as never) : undefined,
+    condition: parsed.condition === "USED"
+      ? { in: ["FOREIGN_USED", "NIGERIAN_USED", "CERTIFIED_PRE_OWNED"] }
+      : parsed.condition ? (parsed.condition as never) : undefined,
     location: parsed.location ? { contains: parsed.location, mode: "insensitive" } : undefined,
     price: {
       gte: parsed.minPrice,
