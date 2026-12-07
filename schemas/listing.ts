@@ -23,7 +23,7 @@ export const listingFilterSchema = z.object({
 });
 
 export const inquirySchema = z.object({
-  listingId: z.string().cuid("Invalid listing identifier."),
+  listingId: z.string().min(1, "Invalid listing identifier."),
   name: z.string().min(2, "Enter your full name."),
   email: z.string().email("Enter a valid email address."),
   phone: z.string().min(7, "Enter a valid phone number."),

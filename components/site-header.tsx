@@ -1,69 +1,7 @@
-import Link from "next/link";
-import { CarFront, LayoutDashboard } from "lucide-react";
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { getCurrentSession } from "@/lib/session";
-
-const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/inventory", label: "Inventory" },
-  { href: "/sell", label: "Sell Your Car" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" }
-];
-
+﻿import Link from "next/link";
+import { Search, UserRound, Tag, Megaphone, CarFront } from "lucide-react";
+import { brands } from "@/lib/data/brands";
 export async function SiteHeader() {
-  const session = await getCurrentSession();
-  const isAuthenticated = Boolean(session?.user);
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-lg shadow-slate-950/20">
-            <CarFront className="h-5 w-5" />
-          </span>
-          <span className="flex flex-col">
-            <span className="text-sm font-semibold text-slate-950">Ojay Motors</span>
-            <span className="text-xs text-slate-500">
-              Premium automotive marketplace
-            </span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 lg:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-slate-600 transition hover:text-slate-950"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          {isAuthenticated ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="hidden h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:inline-flex"
-              >
-                <LayoutDashboard className="mr-2 h-4 w-4" />
-                Dashboard
-              </Link>
-              <SignOutButton />
-            </>
-          ) : (
-            <Link
-              href="/login"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white shadow-lg shadow-slate-950/20 transition hover:bg-slate-800"
-            >
-              Sign In
-            </Link>
-          )}
-        </div>
-      </div>
-    </header>
-  );
+ return <header className="market-header"><div className="market-top wrap"><Link href="/" className="market-logo">Ojay<span>Motors</span></Link><form action="/inventory" className="top-search"><Search size={17}/><input name="search" placeholder="Search cars for sale" aria-label="Search cars for sale"/><button>Go</button></form><div className="top-links"><Link href="/contact"><Megaphone size={15}/> Advertise</Link><Link href="/login"><UserRound size={15}/> Login</Link><Link href="/sell"><Tag size={15}/> Sell Your Car</Link></div></div>
+ <nav className="market-nav"><div className="wrap nav-inner"><div className="nav-dropdown"><Link href="/inventory"><CarFront size={15}/> Cars for Sale</Link><div className="mega-menu"><div className="mega-content"><div><h3>Explore Used Cars</h3>{["Toyota","BMW","Ford","Mercedes-Benz"].map(b=><Link key={b} href={`/inventory?make=${encodeURIComponent(b)}&condition=FOREIGN_USED`}>{b}</Link>)}<Link href="/inventory">All Cars for Sale</Link></div><div><h3>Explore New Cars</h3>{["Toyota","Lexus","Peugeot","Mercedes-Benz"].map(b=><Link key={b} href={`/inventory?make=${encodeURIComponent(b)}&condition=NEW`}>{b}</Link>)}</div><div><h3>By Engine</h3>{["Hybrid","Electric","Petrol","Diesel"].map(f=><Link key={f} href={`/inventory?fuelType=${f.toUpperCase()}`}>{f}</Link>)}</div><div><h3>By Budget (NGN)</h3>{[["Under 5M","maxPrice=5000000"],["5M - 10M","minPrice=5000000&maxPrice=10000000"],["10M - 20M","minPrice=10000000&maxPrice=20000000"],["20M - 50M","minPrice=20000000&maxPrice=50000000"],["Above 50M","minPrice=50000000"]].map(([label,q])=><Link key={q} href={`/inventory?${q}`}>{label}</Link>)}</div></div></div></div><div className="nav-dropdown"><Link href="/brands"><CarFront size={15}/> Car Brands</Link><div className="mega-menu"><div className="mega-content brand-menu">{[0,1,2,3].map(i=><div key={i}><h3>{["Popular Brands","More Brands","Explore Brands","Browse All"][i]}</h3>{brands.slice(i*6,i*6+6).map(b=><Link key={b} href={`/inventory?make=${encodeURIComponent(b)}`}>{b}</Link>)}{i===3&&<Link href="/brands">View all brands</Link>}</div>)}</div></div></div><Link href="/inventory">Car Reviews</Link><Link href="/inventory">Car Parts</Link></div></nav></header>;
 }

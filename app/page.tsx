@@ -1,23 +1,34 @@
-import { FinalCtaSection } from "@/components/home/final-cta-section";
-import { FeaturedListingsSection } from "@/components/home/featured-listings-section";
-import { HeroSection } from "@/components/home/hero-section";
-import { ProcessSection } from "@/components/home/process-section";
-import { TestimonialsSection } from "@/components/home/testimonials-section";
-import { TrustSection } from "@/components/home/trust-section";
-import { sampleTestimonials } from "@/lib/data/sample-data";
-import { getFeaturedListings } from "@/services/listings";
+import { ListingPhoto } from "@/components/listings/listing-photo";
+import Link from "next/link";
+import { formatCurrency } from "@/lib/utils";
+import { sampleListings } from "@/lib/data/sample-data";
 
-export default async function HomePage() {
-  const listings = await getFeaturedListings(6);
-
-  return (
-    <>
-      <HeroSection />
-      <FeaturedListingsSection listings={listings} />
-      <TrustSection />
-      <ProcessSection />
-      <TestimonialsSection testimonials={sampleTestimonials} />
-      <FinalCtaSection />
-    </>
-  );
+const cars = sampleListings;
+const brands = ["Toyota", "Honda", "Lexus", "Mercedes-Benz", "Hyundai"];
+const types = ["Sedan", "SUV", "Hatchback", "Truck", "Van"];
+const states = ["Lagos", "Abuja", "Rivers", "Kaduna", "Ogun", "Delta", "Oyo"];
+const image = (n: number) => cars[n % cars.length].images[0]?.url;
+function CarGrid({start = 0, compact = false}: {start?: number; compact?: boolean}) {
+ return <div className="car-grid">{Array.from({length: 4}, (_, i) => { const car = cars[(start + i) % cars.length]; return <Link className="car-card" href={`/inventory/${car.slug}`} key={car.slug}><div className="car-photo"><i className="reference-badge">Reference photo</i><ListingPhoto src={car.images[0]?.url} alt={car.images[0]?.altText || car.title}/>{!compact && <span>{car.condition.replaceAll("_", " ")}</span>}</div><div className="car-info"><small>{car.year} - {car.transmission.toLowerCase()} - {car.fuelType.toLowerCase()}</small><strong>{car.make} {car.model}</strong>{!compact && <small>{car.city} <b>{formatCurrency(car.price)}</b></small>}{compact && <><b>{formatCurrency(car.price)}</b><span className="outline-button">View +</span></>}</div></Link>})}</div>;
+}
+function Section({title, description, children, link = "See all cars for sale"}: {title: string; description: string; children: React.ReactNode; link?: string}) {return <section className="market-section"><h2>{title}</h2><p className="section-desc">{description}</p>{children}<Link className="see-all" href={link === "View All Brands" ? "/brands" : "/inventory"}>{link} →</Link></section>}
+function Banner({blue = false}: {blue?: boolean}) {return <div className={`promo-banner ${blue ? "blue" : ""}`}><div><small>Buy your next Car from Ojay Motors</small><h2>Highly Recommended Models<br/>Ready for Inspection</h2><Link href="/contact">Contact Dealer →</Link></div>{image(blue ? 2 : 0) && <img src={image(blue ? 2 : 0)} alt="Vehicle model reference"/>}</div>}
+export default function HomePage() {
+ return <div className="market-home">
+  <section className="market-hero"><div className="wrap hero-content"><form action="/inventory" className="search-panel"><h2>Find your next awesome vehicle</h2><div className="condition-tabs"><span>Used</span><span>New Car</span></div><p>Search by brand and body type</p><select name="make" aria-label="Make"><option value="">Make</option>{brands.map(b=><option key={b}>{b}</option>)}</select><select name="bodyType" aria-label="Body type"><option value="">Body type</option>{["SEDAN","SUV","TRUCK","VAN"].map(t=><option key={t} value={t}>{t}</option>)}</select><button>Search</button><Link href="/inventory">Advanced Search +</Link></form><h1>EXPLORE CARS<br/>WORLDWIDE<br/><span>FOR SALE</span></h1></div></section>
+  <div className="wrap home-content"><Banner/><div className="dots">• • • • • <span>•</span> • • • •</div>
+   <Section title="Featured Cars for Sale" description="Browse our featured cars for sale worldwide"><CarGrid/></Section>
+   <div className="ad-grid"><div className="ad green"><small>Buy your next car</small><h3>BUY CARS<br/>AT GOOD PRICES</h3><Link href="/inventory">View available cars →</Link></div><div className="ad cyan"><small>Top Dealers on Ojay Motors</small><h3>Hot Deals From<br/>Trusted Dealers</h3><Link href="/contact">Contact Dealer →</Link></div><div className="ad lime"><small>Top Dealers on Ojay Motors</small><h3>Hot Deals From<br/>Our Auto Partners</h3><Link href="/contact">Contact Dealer →</Link></div></div>
+   <Section title="Available Cars for Sale" description="Browse our wide selection of cars for sale worldwide" link="See all available cars for sale"><CarGrid start={2}/></Section>
+   <Section title="Browse Cars by Brands" description="Browse from our list of numerous car brands available worldwide. Explore our collection of new and used cars." link="View All Brands"><div className="category-grid">{brands.map((b,i)=><Link href={`/inventory?make=${encodeURIComponent(b)}`} className="category" key={b}><span className={`brand-symbol brand-${i}`}>{["T","H","L","M","H"][i]}</span><strong>{b.toUpperCase()}</strong><small>{b} Cars worldwide</small></Link>)}</div></Section>
+   <Section title="Browse Cars by Type" description="Explore a wide range of cars worldwide, including SUVs, sedans, and trucks. Find the best deals on cars with prices, specs, and reviews to help you choose your dream car today." link="View All Car Types"><div className="category-grid">{types.map((t,i)=><Link href={`/inventory?bodyType=${t.toUpperCase()}`} className="category type-category" key={t}><span className="category-car" aria-hidden="true">🚘</span><small>{t} Cars worldwide</small></Link>)}</div></Section>
+   <Banner blue/><div className="dots">• • • • • <span>•</span> • • • •</div>
+   <Section title="Popular Cars" description="Check out the most popular cars worldwide including the best-selling and cheapest cars worldwide, all brands and models inclusive. See their prices online!" link="See All Popular Cars"><div className="tabs"><span>SUV</span><span>Sedan</span><span>Hatchback</span><span>Crossover</span></div><CarGrid compact/></Section>
+   <Section title="Recently Added Cars" description="See our updated list of the most recent cars on the market. Find the latest on car prices, reviews, pictures and specs." link="See All Recently Added Cars"><div className="tabs"><span>SUV</span><span>Sedan</span><span>Hatchback</span><span>Crossover</span><span>Luxury</span></div><CarGrid start={3} compact/></Section>
+   <Section title="Dealers by Location" description="Connect with verified car dealers in major locations around the world. Professional automotive expertise right in your neighbourhood." link="View Dealers"><div className="tabs"><span>Lagos</span><span>Abuja</span><span>Rivers</span><span>Oyo</span><span>Kano</span></div><div className="dealer-grid">{["Muller Motors NG","Prince Ozoma","HLM Test Motors","Ultimate Autos"].map(n=><Link href="/contact" className="dealer" key={n}><div>◇<br/><small>AUTOMOTIVE</small></div><strong>{n}</strong><span className="outline-button">View Dealer +</span></Link>)}</div></Section>
+   <div className="research-banner"><div><h2>Use Ojay Motors to<br/>research your next<br/>car, and then buy it.</h2><p>Buy your next car at our car marketplace. Browse prices, explore detailed specifications and connect with car dealers around the world.</p></div>{image(0) && <img src={image(0)} alt="Vehicle model reference"/>}</div>
+   <Section title="Get amazing cars close to you" description=""><form action="/inventory" className="location-search"><span>⌕</span><input name="search" placeholder="What city or region would you like to find a car in?" aria-label="Search by location"/><button>Search</button></form><div className="state-grid">{states.map(s=><Link href={`/inventory?search=${s}`} key={s}><span>Car</span><small>Used cars in</small><strong>{s}</strong></Link>)}</div></Section>
+   <Section title="Car Prices" description="Get the prices and latest information of brand new, and used cars by car brand, car model or car type available worldwide." link="Browse all cars"><div className="price-links">{brands.flatMap(b=>["Camry","Corolla","SUV","Sedan","RX 350"].map(m=><Link key={b+m} href={`/inventory?search=${b}`}>{b} {m} price worldwide</Link>))}</div></Section>
+  </div>
+ </div>;
 }

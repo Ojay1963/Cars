@@ -1,30 +1,21 @@
+import { ListingPhoto } from "@/components/listings/listing-photo";
+﻿import Link from "next/link";
 import { getInventory } from "@/services/listings";
-import { VehicleCard } from "@/components/listings/vehicle-card";
+import { brands } from "@/lib/data/brands";
+import { formatCurrency } from "@/lib/utils";
 
-export default async function InventoryPage() {
-  const listings = await getInventory({ perPage: 9 });
-
-  return (
-    <section className="px-4 py-16 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-10">
-        <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">
-            Inventory
-          </p>
-          <h1 className="text-4xl font-semibold tracking-[-0.05em] text-slate-950">
-            Browse available vehicles
-          </h1>
-          <p className="max-w-3xl text-lg leading-8 text-slate-600">
-            Explore quality cars from trusted sellers and dealers, with clear details
-            to help you compare options and buy with confidence.
-          </p>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-3">
-          {listings.map((listing) => (
-            <VehicleCard key={listing.id} listing={listing} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+const fields = [{key:"make",label:"Brand",options:brands.map(b=>[b,b])},{key:"bodyType",label:"Body Type",options:[["SEDAN","Sedan"],["SUV","SUV"],["COUPE","Coupe"],["HATCHBACK","Hatchback"],["TRUCK","Truck"],["VAN","Van"]]},{key:"condition",label:"Use Condition",options:[["NEW","New"],["FOREIGN_USED","Used"],["NIGERIAN_USED","Nigerian used"],["CERTIFIED_PRE_OWNED","Certified pre-owned"]]},{key:"fuelType",label:"Fuel Type",options:[["PETROL","Petrol"],["DIESEL","Diesel"],["HYBRID","Hybrid"],["ELECTRIC","Electric"]]},{key:"transmission",label:"Gearbox",options:[["AUTOMATIC","Automatic"],["MANUAL","Manual"]]}];
+export default async function InventoryPage({searchParams}:{searchParams:Record<string,string | undefined>}) {
+ const number = (s?:string) => s && Number.isFinite(Number(s)) && Number(s)>=0 ? Number(s) : undefined;
+ const allowedSort = ["newest","oldest","price-asc","price-desc","mileage-asc","year-desc"] as const;
+ const sort = allowedSort.find(s=>s===searchParams.sort);
+ const page = Math.max(1,Math.floor(number(searchParams.page) || 1));
+ const filters = { search:searchParams.search, make:searchParams.make, bodyType:searchParams.bodyType, condition:searchParams.condition, fuelType:searchParams.fuelType, transmission:searchParams.transmission, location:searchParams.location, minPrice:number(searchParams.minPrice), maxPrice:number(searchParams.maxPrice), sort, page, perPage:15 };
+ const listings = await getInventory(filters);
+ const next = new URLSearchParams(Object.entries(searchParams).filter((entry): entry is [string,string] => typeof entry[1] === "string"));
+ next.set("page",String(page+1));
+ const previous = new URLSearchParams(next); previous.set("page",String(page-1));
+ return <div className="browse-page wrap"><p className="crumb"><Link href="/">Home</Link> / Cars for sale</p><h1>Explore our selection of cars for sale</h1><p className="browse-intro">Find new and used cars from dealers and sellers around the world.</p><div className="browse-categories"><div><h3>Brands</h3><div className="browse-strip">{["Toyota","Honda","Lexus","Mercedes-Benz","Hyundai","BMW"].map(b=><Link href={`/inventory?make=${encodeURIComponent(b)}`} key={b}><b>{b.slice(0,1)}</b>{b}</Link>)}<Link href="/brands">All brands</Link></div></div><div><h3>Categories</h3><div className="browse-strip">{["Sedan","SUV","Hatchback","Truck","Van"].map(t=><Link href={`/inventory?bodyType=${t.toUpperCase()}`} key={t}><b>🚗</b>{t}</Link>)}</div></div></div>
+ <div className="inventory-layout"><form action="/inventory" className="filter-panel"><div className="filter-head"><strong>Filters</strong><Link href="/inventory">Clear filters</Link></div><label>Search<input name="search" defaultValue={searchParams.search} placeholder="Make, model or location"/></label><label>Location<input name="location" defaultValue={searchParams.location} placeholder="City or region"/></label><label>Price (NGN)<span className="price-inputs"><input type="number" min="0" name="minPrice" defaultValue={searchParams.minPrice} placeholder="Min"/><input type="number" min="0" name="maxPrice" defaultValue={searchParams.maxPrice} placeholder="Max"/></span></label>{fields.map(f=><label key={f.key}>{f.label}<select name={f.key} defaultValue={searchParams[f.key] || ""}><option value="">All {f.label.toLowerCase()}s</option>{f.options.map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>)}<label>Sort by<select name="sort" defaultValue={sort || "newest"}><option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="year-desc">Year: newest</option></select></label><button>Apply filters</button></form>
+ <div><div className="results-heading"><span>{searchParams.make ? `${searchParams.make} cars` : "Cars for sale"}</span><span>Showing {listings.length} results</span></div>{listings.length ? <div className="results-grid">{listings.map(car=><Link className="car-card" href={`/inventory/${car.slug}`} key={car.id}><div className="car-photo">{car.images[0]?.url.startsWith("/car-reference/") && <i className="reference-badge">Reference photo</i>}<ListingPhoto src={car.images[0]?.url} alt={car.images[0]?.altText || car.title}/><span>{car.condition.replaceAll("_"," ")}</span></div><div className="car-info"><small>{car.title}</small><strong>{car.make} {car.model}</strong><small>{car.bodyType} · {car.fuelType} · {car.year}</small><small>{car.location} <b>{formatCurrency(car.price)}</b></small></div></Link>)}</div> : <div className="empty-results">No cars match your filters. <Link href="/inventory">Browse all cars</Link>.</div>}<div className="pagination">{page>1&&<Link href={`/inventory?${previous}`}>Previous</Link>}<span>{page}</span>{listings.length===15&&<Link href={`/inventory?${next}`}>Next</Link>}</div></div></div><section className="market-section browse-brands"><h2>Browse Cars by Brands</h2><p className="section-desc">Explore cars from manufacturers around the world.</p><div className="category-grid">{brands.slice(0,5).map(b=><Link className="category" href={`/inventory?make=${encodeURIComponent(b)}`} key={b}><span className="brand-symbol">{b[0]}</span><strong>{b}</strong></Link>)}</div><Link className="see-all" href="/brands">View all brands →</Link></section></div>;
 }

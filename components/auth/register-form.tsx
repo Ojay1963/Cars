@@ -21,19 +21,23 @@ export function RegisterForm() {
 
   const onSubmit = async (values: RegisterInput) => {
     setServerError(null);
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values)
-    });
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values)
+      });
 
-    if (!response.ok) {
-      const payload = (await response.json()) as { error?: string };
-      setServerError(payload.error ?? "Could not create your account.");
-      return;
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        setServerError(payload?.error ?? "Could not create your account. Please try again later.");
+        return;
+      }
+
+      router.push("/login");
+    } catch {
+      setServerError("Could not connect to the server. Please check your connection and try again.");
     }
-
-    router.push("/login");
   };
 
   return (
@@ -62,7 +66,7 @@ export function RegisterForm() {
           <option value="DEALER">Dealer</option>
         </select>
       </div>
-      {serverError ? <p className="form-error">{serverError}</p> : null}
+      {serverError ? <p className="form-error" role="alert">{serverError}</p> : null}
       <Button className="w-full" disabled={isSubmitting}>
         {isSubmitting ? "Creating account..." : "Create account"}
       </Button>

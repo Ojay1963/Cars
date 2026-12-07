@@ -1,3 +1,5 @@
+import { referencePhotoCredits } from "./reference-photos";
+
 export type SampleListing = {
   slug: string;
   title: string;
@@ -534,6 +536,9 @@ export const sampleListings: SampleListing[] = [
     ]
   }
 ];
+
+// Reference images are illustrative, and may show a different trim or model year.
+for (const listing of sampleListings) listing.images = (referencePhotoCredits[listing.slug] ?? []).map((photo, index) => ({ url: `/car-reference/${photo.file}`, altText: `Reference photo: ${photo.title}`, isPrimary: index === 0 }));
 
 export const sampleTestimonials = [
   {

@@ -94,7 +94,18 @@ export async function getInventory(filters: Partial<ListingFilterInput>) {
   const parsed = listingFilterSchema.parse(filters);
 
   if (!process.env.DATABASE_URL) {
-    return sampleListings.slice(0, parsed.perPage).map((listing) => ({
+    return sampleListings.filter((listing) => {
+      const search = parsed.search?.toLowerCase();
+      return (!search || `${listing.title} ${listing.location}`.toLowerCase().includes(search)) &&
+        (!parsed.make || listing.make.toLowerCase() === parsed.make.toLowerCase()) &&
+        (!parsed.bodyType || listing.bodyType === parsed.bodyType) &&
+        (!parsed.fuelType || listing.fuelType === parsed.fuelType) &&
+        (!parsed.transmission || listing.transmission === parsed.transmission) &&
+        (!parsed.condition || listing.condition === parsed.condition) &&
+        (!parsed.location || listing.location.toLowerCase().includes(parsed.location.toLowerCase())) &&
+        (parsed.minPrice == null || listing.price >= parsed.minPrice) &&
+        (parsed.maxPrice == null || listing.price <= parsed.maxPrice);
+    }).sort((a, b) => parsed.sort === 'price-asc' ? a.price - b.price : parsed.sort === 'price-desc' ? b.price - a.price : parsed.sort === 'year-desc' ? b.year - a.year : 0).slice((parsed.page - 1) * parsed.perPage, parsed.page * parsed.perPage).map((listing) => ({
       ...listing,
       id: listing.slug,
       createdAt: new Date(),
